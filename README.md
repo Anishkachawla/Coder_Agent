@@ -1,5 +1,7 @@
 # CoderAgent Crew
 
+Coder Agent is an automated, CrewAI-powered Python development tool designed to autonomously execute custom programming assignments. Driven by the gemini-2.5-pro LLM, the system deploys a "Seasoned Python Developer" agent that handles the complete coding workflow. Given a specific {assignment}, the agent strategically plans the logic, writes clean and efficient Python code, executes the script, and verifies the results. Finally, it compiles both the generated source code and the execution output into a single, comprehensive text file (output/code_and_output.txt) for easy review.
+
 Welcome to the CoderAgent Crew project, powered by [crewAI](https://crewai.com). This template is designed to help you set up a multi-agent AI system with ease, leveraging the powerful and flexible framework provided by crewAI. Our goal is to enable your agents to collaborate effectively on complex tasks, maximizing their collective intelligence and capabilities.
 
 ## Installation

@@ -1,47 +1,50 @@
-from crewai import Agent, Crew, Process, Task
+import os
+from crewai import Agent, Crew, Process, Task, LLM
 from crewai.project import CrewBase, agent, crew, task
-from crewai.agents.agent_builder.base_agent import BaseAgent
-
 
 @CrewBase
-class CoderAgent():
-    """CoderAgent crew"""
+class Coder():
+    """Coder crew"""
 
-    agents: list[BaseAgent]
-    tasks: list[Task]
+    agents_config = 'config/agents.yaml'
+    tasks_config = 'config/tasks.yaml'
 
-    @agent
-    def researcher(self) -> Agent:
-        return Agent(
-            config=self.agents_config['researcher'], # type: ignore[index]
+    @property
+    def gemini_llm(self):
+        return LLM(
+            model="gemini/gemini-2.5-flash",
+            api_key=os.getenv("GEMINI_API_KEY"),
+            temperature=1.0,
             verbose=True
         )
 
     @agent
-    def reporting_analyst(self) -> Agent:
+    def coder(self) -> Agent:
         return Agent(
-            config=self.agents_config['reporting_analyst'], # type: ignore[index]
-            verbose=True
-        )
+            config=self.agents_config['coder'],
+            verbose=True,
+            allow_code_execution=True,
+            code_execution_mode="safe",  # Uses Docker for safety
+            max_execution_time=30, 
+            max_retry_limit=3,
+            llm=self.gemini_llm
+    )
+
 
     @task
-    def research_task(self) -> Task:
+    def coding_task(self) -> Task:
         return Task(
-            config=self.tasks_config['research_task'], # type: ignore[index]
+            config=self.tasks_config['coding_task'],
         )
 
-    @task
-    def reporting_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['reporting_task'], # type: ignore[index]
-            output_file='report.md'
-        )
 
     @crew
     def crew(self) -> Crew:
-        """Creates the CoderAgent crew"""
+        """Creates the Coder crew"""
+
+
         return Crew(
-            agents=self.agents,
+            agents=self.agents, 
             tasks=self.tasks,
             process=Process.sequential,
             verbose=True,
